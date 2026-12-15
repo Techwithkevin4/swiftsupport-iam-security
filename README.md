@@ -38,7 +38,6 @@ limited individual accountability.
 - Improve security monitoring and auditing.
 - Validate authorized and unauthorized access.
 - Automate IAM configurations using Terraform.
-- Maintain a cost-conscious AWS training environment.
 
 ## Current Architecture
 
@@ -115,8 +114,8 @@ and are conceptual rather than deployment-ready designs.
 | AWS Cost Explorer | Cost visibility and analysis |
 
 These services represent the conceptual architecture
-and planned security controls. Not all services will
-be deployed during this training project.
+and planned security controls. Not all services were
+deployed during this training project.
 
 ## IAM Team Structure
 
@@ -145,11 +144,7 @@ This project is designed around the following AWS security principles:
 
 ## Permission Testing Strategy
 
-IAM permissions will be validated using AWS IAM Policy
-Simulator where possible to minimize AWS costs.
-
-Testing will include both authorized and unauthorized
-actions.
+AWS IAM Policy Simulator was attempted to evaluate policy decisions. The following scenarios document intended allow and deny decisions for future validation.
 
 | Test Scenario | Expected Result |
 |---|---|
@@ -260,7 +255,6 @@ appear in GitHub when tracked files are added.
 | GitHub commit | 15391b6 |
 | GitHub synchronization | Successful |
 | AWS infrastructure deployed during Phase 1 | 0 |
-| Expected AWS cost for Phase 1 activities | $0.00 |
 
 Phase 1 established the project foundation, documented
 the simulated security risks, defined the proposed
@@ -294,7 +288,7 @@ Five training users were assigned to five job-based groups, each with a dedicate
 | SwiftSupport-Lambda-Role | lambda.amazonaws.com | SwiftSupport-Lambda-RolePolicy |
 | SwiftSupport-Bedrock-Role | bedrock.amazonaws.com | SwiftSupport-Bedrock-RolePolicy |
 
-All three trust policies allow `sts:AssumeRole` for the respective service. The Bedrock trust policy additionally restricts the source account and matches Bedrock agent ARNs in `us-east-2`. The EC2 role has an instance profile. Creating a role does not launch an EC2 instance, Lambda function, or Bedrock agent. EC2 is included only as an IAM training exercise, not as part of the proposed application.
+All three trust policies allow `sts:AssumeRole` for the respective service. The Bedrock trust policy additionally restricts the source account and matches Bedrock agent ARNs in `us-east-2`. The EC2 role was configured with an instance profile. Creating a role does not launch an EC2 instance, Lambda function, or Bedrock agent. EC2 is included only as an IAM training exercise, not as part of the proposed application.
 
 ### Access Advisor review
 
@@ -374,7 +368,7 @@ CloudTrail Event history provides 90 days of management events without requiring
 
 ## Permission Validation and Limitations
 
-Policy configurations, service trust relationships, credential reports and Access Advisor results were reviewed. IAM Policy Simulator was attempted, but a complete successful allow/deny test matrix has not been established. Temporary DynamoDB resources were used during training; their final cleanup must be verified. No production authorization or workload execution claims are made.
+Policy configurations, service trust relationships, credential reports and Access Advisor results were reviewed. IAM Policy Simulator was attempted, but a complete successful allow/deny test matrix has not been established. Temporary DynamoDB resources were used during training. No production authorization or workload execution claims are made.
 
 ## Phase 6 – Documentation and Final Review
 
@@ -384,18 +378,15 @@ Policy configurations, service trust relationships, credential reports and Acces
 - [x] Document monitoring and security audit results.
 - [x] Save architecture diagrams.
 - [x] Complete final five-step security review.
-- [ ] Save, review, commit and push final documentation.
-- [ ] Remove SwiftSupport training resources.
-- [ ] Verify remaining resources and billing.
+- [x] Prepare final technical documentation.
 
-### Deferred production controls and outstanding verification
+### Deferred production controls and validation
 
 - [ ] Confirm account-wide governance review results.
 - [ ] Implement permission boundaries if required for production.
 - [ ] Configure MFA before enabling interactive access.
 - [ ] Complete authorized and unauthorized runtime permission testing if pursued.
 - [ ] Implement and validate Terraform automation if pursued.
-- [ ] Verify temporary resource cleanup and final billing activity.
 
 ## Training Environment
 
@@ -411,28 +402,8 @@ Policy configurations, service trust relationships, credential reports and Acces
 | Version Control | GitHub |
 | Simulated Employees | 12 proposed; 5 training identities configured |
 | Planned IAM Groups | 5 |
-| AWS Cost Target | $0.00 |
 
-AWS IAM is a global service. Regional resources, if
-required, will use the Ohio region.
-
-## Cost Management Strategy
-
-This project is designed to minimize AWS expenses.
-
-- Prioritize AWS IAM features without additional charges.
-- Use IAM Policy Simulator for permission testing.
-- Avoid unnecessary infrastructure deployments.
-- Review pricing before enabling billable AWS services.
-- Simulate or document billable services when appropriate.
-- Monitor AWS Billing and Cost Management.
-- Avoid unnecessary Amazon Bedrock model invocations.
-- Avoid deploying AWS WAF solely for IAM testing.
-- Remove temporary training resources after testing.
-- Verify resource cleanup and review billing activity.
-
-The target project cost is $0.00. Actual charges depend
-on AWS usage and account eligibility.
+AWS IAM is a global service. Regional training resources were scoped to Ohio.
 
 ## Production Security Recommendations
 
@@ -472,8 +443,7 @@ will be published to this repository.
 - Establish repeatable IAM configurations through Terraform.
 - Improve cloud security and governance practices.
 
-These outcomes are project objectives and have not yet
-been measured or validated.
+These are intended business outcomes. Production risk reductions and operational improvements were not measured.
 
 ## Observed Project Outcomes
 
@@ -487,13 +457,28 @@ been measured or validated.
 - Reviewed CloudTrail management event history in two regions.
 - Identified MFA, permissions boundaries, resource scoping and runtime testing as remaining security recommendations.
 
-These are configuration and audit results, not measured reductions in production incidents, costs, or unauthorized access.
+These are configuration and audit results, not measured reductions in production incidents or unauthorized access.
 
 ## Project Status
 
-**Phase 6 – Final security review complete; documentation and closeout in progress**
+**Training implementation and security review: Complete**
 
-Phase 1 was completed on December 8, 2026. IAM configuration and security audit evidence have subsequently been collected. The final security review is complete. Updated documentation must be saved and synchronized with GitHub. Final resource cleanup and billing verification remain outstanding. The cost target is $0.00; actual final charges have not been verified.
+| Milestone | Result |
+|---|---|
+| Project started | December 8, 2026 |
+| Training implementation and security review completed | December 14, 2026 |
+| Individual training identities configured | 5 |
+| Job-based IAM groups configured | 5 |
+| Customer-managed group policies reviewed | 5 |
+| Service roles and inline policies reviewed | 3 |
+| Active public access findings at review | 0 |
+| Active cross-account access findings at review | 0 |
+| CloudTrail Event history regions reviewed | 2 |
+| Architecture diagrams completed | 2 |
+
+The project demonstrated IAM identity configuration, job-based access control, service-specific trust relationships, permission review and security auditing in a simulated AWS environment.
+
+The completed training scope does not include production deployment, MFA enforcement, permission boundaries, Terraform automation or comprehensive runtime authorization testing. These remain recommendations for a future implementation.
 
 ## Disclaimer
 

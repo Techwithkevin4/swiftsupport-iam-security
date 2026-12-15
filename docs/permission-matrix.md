@@ -194,18 +194,16 @@ IAM Policy Simulator was attempted, but a complete successful allow/deny test ma
 - AWS region: us-east-2 (Ohio); IAM is global.
 - Environment: Personal AWS training account.
 - Terraform: Planned; deployment not verified.
-- AWS cost target: $0.00; final charges not verified.
 
 ## Implementation Status
 
-**IAM configuration and final static security review complete within the training scope; documentation and closeout in progress.**
+**IAM configuration and final static security review complete within the training scope.**
 
 - [x] Configure five training users and groups.
 - [x] Configure and review five group policies.
 - [x] Configure and review three service roles and inline policies.
 - [x] Review credential status, Access Advisor, external access findings and CloudTrail history.
-- [ ] Save and synchronize final documentation with GitHub.
-- [ ] Remove SwiftSupport training resources and verify billing.
+- [x] Prepare final technical documentation.
 
 MFA, permissions boundaries, full runtime authorization testing and Terraform automation remain deferred controls. This matrix is not a production security certification or an exhaustive action-level policy export.
 

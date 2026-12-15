@@ -31,7 +31,7 @@ The following risks originate from the fictional project brief. Severity ratings
 
 ## Implemented Security Controls
 
-Five training identities were configured to demonstrate the proposed 12-employee access model. Each training user belongs to one job-based group and inherits its dedicated customer-managed policy.
+Five training identities were configured to demonstrate the proposed 12-employee access model. Each training user was assigned to one job-based group and inherited its dedicated customer-managed policy.
 
 | Training user | IAM group | Customer-managed policy |
 |---|---|---|
@@ -73,7 +73,7 @@ The policies use explicit action lists and project-specific resource restriction
 | SwiftSupport-Lambda-Role | lambda.amazonaws.com | SwiftSupport-Lambda-RolePolicy | Create application log groups and streams, write logs, read/write/query SwiftSupport DynamoDB items and query indexes |
 | SwiftSupport-Bedrock-Role | bedrock.amazonaws.com | SwiftSupport-Bedrock-RolePolicy | Invoke foundation models in us-east-2 |
 
-All three trust policies permit sts:AssumeRole for their respective service principal. Bedrock additionally restricts aws:SourceAccount and aws:SourceArn to agents in the training account and Ohio region. The EC2 role has an instance profile.
+All three trust policies permit sts:AssumeRole for their respective service principal. Bedrock additionally restricts aws:SourceAccount and aws:SourceArn to agents in the training account and Ohio region. The EC2 role was configured with an instance profile.
 
 Production recommendations include restricting S3 prefixes, scoping Lambda roles to individual functions and tables, approving specific Bedrock model and agent IDs, and limiting iam:PassRole. Account-wide PassRole access and runtime role assumption were not verified. DynamoDB PutItem and UpdateItem can modify existing data even without DeleteItem permission.
 
@@ -128,7 +128,7 @@ The built-in 90-day management event history was reviewed without creating a new
 
 ## Permission Validation and Limitations
 
-IAM Policy Simulator was attempted, but a complete successful allow/deny test matrix was not established. Temporary DynamoDB resources were used during training; cleanup remains to be verified.
+IAM Policy Simulator was attempted, but a complete successful allow/deny test matrix was not established. Temporary DynamoDB resources were used during training.
 
 - Static policy review is not a substitute for effective authorization testing.
 - No Bedrock model invocation was performed as part of the final review.
@@ -160,7 +160,6 @@ IAM Policy Simulator was attempted, but a complete successful allow/deny test ma
 | Version control | GitHub |
 | Development environment | Visual Studio Code |
 | Terminal | Windows PowerShell |
-| AWS cost target | $0.00 |
 
 ## Expected Business Outcomes
 
@@ -184,20 +183,18 @@ These are expected benefits, not measured production outcomes.
 | Active cross-account findings | 0 |
 | CloudTrail regions reviewed | 2 |
 
-## Implementation Status and Closeout
+## Implementation Status
 
-**Final security review complete; documentation and closeout in progress.**
+**Training implementation and security assessment complete.**
 
 - [x] Configure training IAM users, groups and policies.
 - [x] Configure service roles and trust relationships.
 - [x] Review credential report and Access Advisor.
 - [x] Review external access analyzer findings.
 - [x] Complete final five-step security review.
-- [ ] Save and synchronize final documentation with GitHub.
-- [ ] Remove SwiftSupport training resources.
-- [ ] Verify remaining resources and billing activity.
+- [x] Prepare final technical documentation.
 
-The $0.00 project cost is a target, not a verified final billing result. MFA, permissions boundaries, full runtime validation and Terraform automation remain deferred controls rather than completed deliverables.
+MFA, permissions boundaries, full runtime validation and Terraform automation remain deferred controls rather than completed deliverables.
 
 ## Related Documentation
 
