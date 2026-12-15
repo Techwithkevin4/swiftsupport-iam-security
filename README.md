@@ -1,4 +1,3 @@
-
 # SwiftSupport – AWS IAM Security and Governance
 
 ## Project Overview
@@ -94,8 +93,7 @@ and are conceptual rather than deployment-ready designs.
 - Amazon CloudWatch provides application monitoring.
 - The current architecture diagram omits CloudWatch.
 - Amazon EC2 and Amazon RDS are not required for this project.
-- Security improvements are proposed and have not yet
-  been deployed or tested.
+- The application diagrams remain conceptual. The IAM controls implemented in the lab are documented below.
 
 ## AWS Services
 
@@ -133,7 +131,7 @@ be deployed during this training project.
 
 ## Security Principles
 
-This project applies the following AWS security principles:
+This project is designed around the following AWS security principles:
 
 - Principle of least privilege.
 - Separation of duties.
@@ -166,8 +164,7 @@ actions.
 | Product manager views cost information | Allowed |
 | Product manager deletes Lambda functions | Denied |
 
-These are expected results. Actual testing results
-will be documented during implementation.
+These are original expected results, not verified test outcomes. The SecurityTeam WAF scenario requires reconciliation with the implemented policy, which does not list WAF in Access Advisor.
 
 ## Tools and Technologies
 
@@ -213,8 +210,7 @@ swiftsupport-iam-security/
 └── README.md
 ```
 
-The remaining directories are reserved for future
-implementation and testing activities.
+Directories support implementation and testing activities; their presence does not establish that automation or tests were completed.
 
 Empty directories are maintained locally and will
 appear in GitHub when tracked files are added.
@@ -273,37 +269,83 @@ for subsequent IAM implementation.
 No IAM users, groups, policies, or application
 infrastructure were deployed during Phase 1.
 
-### Phase 2 – AWS Account Security and Governance
+### Subsequent implementation – IAM configuration and validation
 
-**Status: Not Started**
+The following results reflect the training implementation rather than the proposed 12-employee rollout. Account-wide governance checklist completion has not been independently verified.
 
-- [ ] Review AWS root account security
-- [ ] Verify root account MFA status
-- [ ] Review existing IAM users and roles
-- [ ] Review existing IAM policies
-- [ ] Review AWS account password policy
-- [ ] Review AWS Organizations configuration
-- [ ] Review existing security and auditing configurations
-- [ ] Review AWS billing and cost management safeguards
-- [ ] Document account security findings
-- [ ] Commit and push Phase 2 documentation to GitHub
+## Implemented IAM Architecture
 
-Phase 2 will prioritize read-only security verification.
-Account-wide changes will only be considered when
-necessary for the training objectives.
+Five training users were assigned to five job-based groups, each with a dedicated customer-managed policy. Three separate service roles were configured with inline policies and service-specific trust relationships.
 
-### Remaining Implementation
+| IAM user | Group | Customer-managed policy |
+|---|---|---|
+| developer-01 | Developers | SwiftSupport-Developers-Policy |
+| devops-01 | DevOps | SwiftSupport-DevOps-Policy |
+| security-01 | SecurityTeam | SwiftSupport-SecurityTeam-Policy |
+| datascientist-01 | DataScientists | SwiftSupport-DataScientists-Policy |
+| productmanager-01 | ProductManagers | SwiftSupport-ProductManagers-Policy |
 
-- [ ] IAM groups and custom policies
-- [ ] IAM users and authentication
-- [ ] IAM permission boundaries
-- [ ] IAM roles and trust policies
-- [ ] Service-specific security configurations
-- [ ] Security monitoring and auditing
-- [ ] IAM permission testing
-- [ ] Terraform automation
-- [ ] Final security validation
-- [ ] Resource cleanup and cost verification
+### Service roles
+
+| Role | Trusted service principal | Inline policy |
+|---|---|---|
+| SwiftSupport-EC2-Role | ec2.amazonaws.com | SwiftSupport-EC2-RolePolicy |
+| SwiftSupport-Lambda-Role | lambda.amazonaws.com | SwiftSupport-Lambda-RolePolicy |
+| SwiftSupport-Bedrock-Role | bedrock.amazonaws.com | SwiftSupport-Bedrock-RolePolicy |
+
+All three trust policies allow `sts:AssumeRole` for the respective service. The Bedrock trust policy additionally restricts the source account and matches Bedrock agent ARNs in `us-east-2`. The EC2 role has an instance profile. Creating a role does not launch an EC2 instance, Lambda function, or Bedrock agent. EC2 is included only as an IAM training exercise, not as part of the proposed application.
+
+### Access Advisor review
+
+| Group | Allowed services reported | Services |
+|---|---:|---|
+| Developers | 3 | Lambda, CloudWatch Logs, S3 |
+| DevOps | 4 | CloudWatch, Lambda, CloudWatch Logs, S3 |
+| SecurityTeam | 7 | IAM Access Analyzer, CloudTrail, CloudWatch, GuardDuty, IAM, CloudWatch Logs, Security Hub |
+| DataScientists | 3 | Bedrock, DynamoDB, Lambda |
+| ProductManagers | 9 | API Gateway management, Budgets, Cost Explorer, CloudFront, CloudWatch, DynamoDB, Lambda, S3, WAF V2 |
+
+Access Advisor reported no access during the tracking period for the reviewed services. These counts describe service-level permissions, not unrestricted access to every action. They do not establish least privilege or successful workload execution.
+
+## Security Monitoring and Audit Results
+
+| Control | Observed result |
+|---|---|
+| External access analyzer | SwiftSupport-External-Analyzer |
+| Region | us-east-2 (Ohio) |
+| Zone of trust | Current account |
+| Active public access findings | 0 |
+| Active cross-account access findings | 0 |
+| Training users reviewed in credential report | 5 |
+| Users with console passwords enabled | 0 |
+| Users with active access keys | 0 |
+| Users with active signing certificates | 0 |
+| Users with MFA enabled | 0 |
+| IAM groups reviewed in Access Advisor | 5 |
+
+The external analyzer results are a point-in-time assessment of supported resources, not proof that all permissions are secure. The credential report shows that the five training identities had no active passwords or access keys. MFA was not configured; it remains a requirement before enabling interactive access. CloudTrail and CloudWatch are part of the proposed monitoring design; comprehensive logging and alerting deployment is not established by these results.
+
+## Permission Validation and Limitations
+
+Policy configurations, service trust relationships, credential reports and Access Advisor results were reviewed. IAM Policy Simulator was attempted, but a complete successful allow/deny test matrix has not been established. Temporary DynamoDB resources were used during training; their final cleanup must be verified. No production authorization or workload execution claims are made.
+
+## Phase 6 – Documentation and Final Review
+
+- [x] Document IAM users and groups.
+- [x] Document IAM policies and permissions.
+- [x] Document service roles and trust relationships.
+- [x] Document monitoring and security audit results.
+- [x] Save architecture diagrams.
+- [ ] Save, review, commit and push this updated README.
+
+### Remaining work and proposed controls
+
+- [ ] Confirm account-wide governance review results.
+- [ ] Implement or verify permission boundaries.
+- [ ] Configure MFA if interactive training access is required.
+- [ ] Complete authorized and unauthorized permission testing.
+- [ ] Implement and validate Terraform automation if pursued.
+- [ ] Verify temporary resource cleanup and final billing activity.
 
 ## Training Environment
 
@@ -312,12 +354,12 @@ necessary for the training objectives.
 | Project Type | Hands-on cloud engineering training |
 | Environment | Personal AWS training account |
 | AWS Region | us-east-2 (Ohio) |
-| Infrastructure as Code | Terraform |
+| Infrastructure as Code | Terraform (planned; deployment not verified) |
 | Development Environment | Visual Studio Code |
 | Operating System | Windows |
 | Terminal | PowerShell |
 | Version Control | GitHub |
-| Simulated Employees | 12 |
+| Simulated Employees | 12 proposed; 5 training identities configured |
 | Planned IAM Groups | 5 |
 | AWS Cost Target | $0.00 |
 
@@ -383,27 +425,22 @@ will be published to this repository.
 These outcomes are project objectives and have not yet
 been measured or validated.
 
+## Observed Project Outcomes
+
+- Configured five individual training identities and five job-based IAM groups.
+- Configured five customer-managed group policies and three inline service-role policies.
+- Established three service-specific trust relationships, including account and region restrictions for Bedrock agents.
+- Reviewed credential status for five training users and service access history for five groups.
+- Observed zero active public and cross-account access findings in the external analyzer.
+- Documented the difference between the proposed security design and the implemented training controls.
+
+These are configuration and audit results, not measured reductions in production incidents, costs, or unauthorized access.
+
 ## Project Status
 
-**Phase 1 Complete – Project Setup and Documentation**
+**Phase 6 – Final documentation review in progress**
 
-**Next Phase – Phase 2: AWS Account Security and Governance**
-
-Phase 1 was completed on December 8, 2026.
-
-The initial project documentation, security assessment,
-IAM permission matrix, and architecture diagrams have
-been completed and uploaded to GitHub.
-
-The local Git repository was successfully synchronized
-with the remote repository.
-
-IAM configurations, security controls, infrastructure
-automation, and permission testing will be completed
-during subsequent implementation phases.
-
-No application infrastructure was deployed during
-Phase 1.
+Phase 1 was completed on December 8, 2026. IAM configuration and security audit evidence have subsequently been collected. The updated README must be saved and synchronized with GitHub. Final resource cleanup and billing verification remain outstanding. The cost target is $0.00; actual final charges have not been verified.
 
 ## Disclaimer
 
