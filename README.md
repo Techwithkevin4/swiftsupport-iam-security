@@ -153,18 +153,19 @@ actions.
 
 | Test Scenario | Expected Result |
 |---|---|
-| Developer updates an approved Lambda function | Allowed |
+| Developer updates an approved Lambda function | Implicitly denied by reviewed group policy |
+| DevOps updates an approved development Lambda function | Allowed by reviewed group policy |
 | Developer modifies IAM policies | Denied |
-| DevOps manages approved infrastructure | Allowed |
+| DevOps publishes a development Lambda version | Allowed by reviewed group policy |
 | SecurityTeam reviews CloudTrail activity | Allowed |
-| SecurityTeam manages AWS WAF | Allowed |
+| SecurityTeam manages AWS WAF | Implicitly denied by reviewed group policy |
 | Data scientist reads approved DynamoDB records | Allowed |
 | Data scientist deletes DynamoDB records | Denied |
 | Product manager views CloudWatch dashboards | Allowed |
 | Product manager views cost information | Allowed |
 | Product manager deletes Lambda functions | Denied |
 
-These are original expected results, not verified test outcomes. The SecurityTeam WAF scenario requires reconciliation with the implemented policy, which does not list WAF in Access Advisor.
+These are expected results based on the reviewed group policies, not verified runtime test outcomes. Effective authorization may also depend on other applicable policies and controls.
 
 ## Tools and Technologies
 
@@ -322,8 +323,54 @@ Access Advisor reported no access during the tracking period for the reviewed se
 | Users with active signing certificates | 0 |
 | Users with MFA enabled | 0 |
 | IAM groups reviewed in Access Advisor | 5 |
+| Training users with permissions boundaries | 0 of 5 |
+| Customer-managed group policies reviewed | 5 of 5 |
+| Service role trust and inline policies reviewed | 3 of 3 |
+| CloudTrail Event history regions reviewed | 2 |
 
-The external analyzer results are a point-in-time assessment of supported resources, not proof that all permissions are secure. The credential report shows that the five training identities had no active passwords or access keys. MFA was not configured; it remains a requirement before enabling interactive access. CloudTrail and CloudWatch are part of the proposed monitoring design; comprehensive logging and alerting deployment is not established by these results.
+The external analyzer results are a point-in-time assessment of supported resources, not proof that all permissions are secure. The credential report shows that the five training identities had no active passwords or access keys. MFA was not configured; it remains a requirement before enabling interactive access. CloudTrail built-in Event history was reviewed in Ohio and Northern Virginia. Comprehensive logging, long-term retention and CloudWatch alerting deployment are not established by these results.
+
+## Final Security Review
+
+All five planned review steps were completed as a configuration and audit assessment, not a production security certification.
+
+| Review | Result |
+|---|---|
+| MFA | Five training users reviewed; none configured with MFA or active console passwords |
+| Permissions boundaries | Five users reviewed; no boundaries configured |
+| Least privilege | Five group policies statically reviewed |
+| CloudTrail auditing | Management event history reviewed in two regions |
+| Service roles | Three trust policies and three inline permission policies reviewed |
+
+### Group policy review
+
+| Group | Reviewed permissions | Remaining recommendations |
+|---|---|---|
+| Developers | Read development Lambda code/configuration, read/write development S3 objects, read application logs | Restrict object prefixes and confirm code access requirements |
+| DevOps | Update development Lambda code, publish versions, manage S3 artifacts, read metrics and logs | Require deployment approvals; review execution-role privilege exposure |
+| SecurityTeam | IAM audit/report generation, regional security monitoring and Access Analyzer reads | Scope sensitive logs and account-wide audit access where practical |
+| DataScientists | Ohio Bedrock discovery/invocation, SwiftSupport DynamoDB reads and AI Lambda invocation | Restrict approved models, remove unnecessary Scan access and review invocation side effects |
+| ProductManagers | Monitoring, cost and infrastructure visibility without explicit infrastructure modification permissions | Narrow account-wide visibility and API Gateway GET access where supported |
+
+### Service role permission review
+
+| Role | Reviewed permissions | Remaining recommendations |
+|---|---|---|
+| EC2 | List and read development S3 buckets and objects owned by the account | Narrow bucket names and object prefixes |
+| Lambda | Write SwiftSupport CloudWatch logs; read, put, update and query SwiftSupport DynamoDB items; query indexes | Scope to individual functions and tables; protect against unintended overwrites |
+| Bedrock | Invoke foundation models in Ohio only | Restrict approved model IDs and agent trust to a specific agent |
+
+All three roles use service-specific trust principals. Bedrock also uses source account and source ARN conditions. Restricting which identities can pass these roles with `iam:PassRole` remains a production recommendation; account-wide PassRole access was not verified.
+
+### CloudTrail audit evidence
+
+| Region | Observed events | Date |
+|---|---|---|
+| Ohio (us-east-2) | CreateAnalyzer | December 11, 2026 |
+| Ohio (us-east-2) | ConsoleLogin, CheckMfa | December 12 and 14, 2026 |
+| Northern Virginia (us-east-1) | CreateRole and PutRolePolicy for Bedrock and Lambda; CreateInstanceProfile for EC2 | December 12, 2026 |
+
+CloudTrail Event history provides 90 days of management events without requiring a new trail. The review confirmed event records were present, not the success of every individual API call. No new trail or CloudTrail Lake data store was required for this review. Global IAM event records in Northern Virginia do not imply regional application infrastructure was deployed there.
 
 ## Permission Validation and Limitations
 
@@ -336,14 +383,17 @@ Policy configurations, service trust relationships, credential reports and Acces
 - [x] Document service roles and trust relationships.
 - [x] Document monitoring and security audit results.
 - [x] Save architecture diagrams.
-- [ ] Save, review, commit and push this updated README.
+- [x] Complete final five-step security review.
+- [ ] Save, review, commit and push final documentation.
+- [ ] Remove SwiftSupport training resources.
+- [ ] Verify remaining resources and billing.
 
-### Remaining work and proposed controls
+### Deferred production controls and outstanding verification
 
 - [ ] Confirm account-wide governance review results.
-- [ ] Implement or verify permission boundaries.
-- [ ] Configure MFA if interactive training access is required.
-- [ ] Complete authorized and unauthorized permission testing.
+- [ ] Implement permission boundaries if required for production.
+- [ ] Configure MFA before enabling interactive access.
+- [ ] Complete authorized and unauthorized runtime permission testing if pursued.
 - [ ] Implement and validate Terraform automation if pursued.
 - [ ] Verify temporary resource cleanup and final billing activity.
 
@@ -433,14 +483,17 @@ been measured or validated.
 - Reviewed credential status for five training users and service access history for five groups.
 - Observed zero active public and cross-account access findings in the external analyzer.
 - Documented the difference between the proposed security design and the implemented training controls.
+- Completed five group policy reviews and three service-role trust and permission reviews.
+- Reviewed CloudTrail management event history in two regions.
+- Identified MFA, permissions boundaries, resource scoping and runtime testing as remaining security recommendations.
 
 These are configuration and audit results, not measured reductions in production incidents, costs, or unauthorized access.
 
 ## Project Status
 
-**Phase 6 – Final documentation review in progress**
+**Phase 6 – Final security review complete; documentation and closeout in progress**
 
-Phase 1 was completed on December 8, 2026. IAM configuration and security audit evidence have subsequently been collected. The updated README must be saved and synchronized with GitHub. Final resource cleanup and billing verification remain outstanding. The cost target is $0.00; actual final charges have not been verified.
+Phase 1 was completed on December 8, 2026. IAM configuration and security audit evidence have subsequently been collected. The final security review is complete. Updated documentation must be saved and synchronized with GitHub. Final resource cleanup and billing verification remain outstanding. The cost target is $0.00; actual final charges have not been verified.
 
 ## Disclaimer
 
